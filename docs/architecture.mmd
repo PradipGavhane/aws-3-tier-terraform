@@ -1,0 +1,48 @@
+flowchart TB
+    Internet((Internet))
+
+    subgraph AWS["AWS Cloud"]
+        IGW["Internet Gateway"]
+
+        subgraph VPC["Amazon VPC - 10.0.0.0/16"]
+            subgraph PUBLIC["Public Subnets - 2 AZs"]
+                ALB["Application Load Balancer<br/>HTTP Port 80"]
+            end
+
+            subgraph APP["Private Application Subnets"]
+                TG["Target Group<br/>HTTP Port 80"]
+                ASG["EC2 Auto Scaling Group"]
+                EC2["Amazon Linux 2023<br/>Python Demo Web Server"]
+            end
+
+            subgraph DB["Private Database Subnets"]
+                RDS[("Amazon RDS<br/>MySQL Port 3306")]
+            end
+        end
+
+        S3[("Amazon S3<br/>Encrypted + Versioned")]
+        IAM["IAM Role<br/>EC2 Instance Profile"]
+        CW["CloudWatch<br/>CPU Utilization Alarm"]
+    end
+
+    Internet --> IGW
+    IGW --> ALB
+    ALB --> TG
+    TG --> ASG
+    ASG --> EC2
+
+    IAM -.-> ASG
+    IAM -.-> S3
+    ASG -.-> CW
+
+    EC2 -. "Future: database integration" .-> RDS
+
+    classDef network fill:#DCEAFE,stroke:#2563EB,color:#172554
+    classDef compute fill:#DCFCE7,stroke:#16A34A,color:#14532D
+    classDef database fill:#F3E8FF,stroke:#9333EA,color:#581C87
+    classDef monitoring fill:#FEF3C7,stroke:#D97706,color:#78350F
+
+    class IGW,ALB,TG network
+    class ASG,EC2,IAM compute
+    class RDS,S3 database
+    class CW monitoring

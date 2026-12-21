@@ -20,25 +20,30 @@ The infrastructure is designed around three main tiers:
 
 Supporting AWS services include VPC, IAM, S3, and CloudWatch.
 
+AWS 3-Tier Architecture Diagram
+
+"AWS 3-Tier Architecture" (docs/architecture.png)
+
+Architecture Source
+
+The editable Mermaid architecture source is available here:
+
+"View Architecture Source" (docs/architecture.mmd)
+
 Architecture Flow
 
                          INTERNET
                             |
-                            |
                    Internet Gateway
-                            |
                             |
               Application Load Balancer
                      (Public Subnets)
                             |
-                            |
-                      Target Group
-                       (HTTP: 80)
-                            |
+                       Target Group
+                        (HTTP: 80)
                             |
                 EC2 Auto Scaling Group
                     (Private Subnets)
-                            |
                             |
                      Amazon RDS
                     (Private Subnets)
@@ -68,6 +73,7 @@ Git & GitHub| Version control
 PowerShell| Command-line operations
 Linux| Server administration
 Python| Demo HTTP web server
+Mermaid| Architecture diagrams
 
 4. Terraform Module Structure
 
@@ -76,46 +82,23 @@ aws-3-tier-terraform/
 |-- terraform/
 |   |
 |   |-- modules/
-|   |   |
 |   |   |-- vpc/
-|   |   |   |-- main.tf
-|   |   |   |-- variables.tf
-|   |   |   |-- outputs.tf
-|   |   |
 |   |   |-- alb/
-|   |   |   |-- main.tf
-|   |   |   |-- variables.tf
-|   |   |   |-- outputs.tf
-|   |   |
 |   |   |-- ec2/
-|   |   |   |-- main.tf
-|   |   |   |-- variables.tf
-|   |   |   |-- outputs.tf
-|   |   |
 |   |   |-- rds/
-|   |   |   |-- main.tf
-|   |   |   |-- variables.tf
-|   |   |   |-- outputs.tf
-|   |   |
 |   |   |-- s3/
-|   |   |   |-- main.tf
-|   |   |   |-- variables.tf
-|   |   |   |-- outputs.tf
-|   |   |
 |   |   |-- iam/
-|   |   |   |-- main.tf
-|   |   |   |-- variables.tf
-|   |   |   |-- outputs.tf
-|   |   |
 |   |   |-- cloudwatch/
-|   |       |-- main.tf
-|   |       |-- variables.tf
 |   |
 |   |-- main.tf
 |   |-- variables.tf
 |   |-- outputs.tf
 |   |-- providers.tf
 |   |-- versions.tf
+|
+|-- docs/
+|   |-- architecture.mmd
+|   |-- architecture.png
 |
 |-- README.md
 |-- .gitignore
@@ -219,6 +202,7 @@ Git milestones include:
 - EC2 Auto Scaling and CloudWatch monitoring.
 - Project README documentation.
 - EC2 demo web server bootstrap.
+- Architecture diagram and documentation.
 
 8. Cost and Deployment Considerations
 
@@ -256,6 +240,7 @@ B.Tech Computer Engineering | Cloud & DevOps
 - LinkedIn: https://www.linkedin.com/in/Pradip-Gavhane
 
 Project Repository:
+
 https://github.com/PradipGavhane/aws-3-tier-terraform
 
 ---

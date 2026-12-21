@@ -23,9 +23,9 @@ output "public_route_table_id" {
   value       = aws_route_table.public.id
 }
 
-output "private_route_table_id" {
-  description = "ID of private route table"
-  value       = aws_route_table.private.id
+output "private_route_table_ids" {
+  description = "IDs of private route tables"
+  value       = aws_route_table.private[*].id
 }
 
 output "alb_security_group_id" {

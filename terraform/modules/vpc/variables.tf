@@ -22,3 +22,9 @@ variable "private_subnet_cidrs" {
   description = "Private subnet CIDR ranges"
   type        = list(string)
 }
+
+variable "enable_nat_gateway" {
+  description = "Whether to create a NAT Gateway"
+  type        = bool
+  default     = false
+}

@@ -24,6 +24,34 @@ resource "aws_launch_template" "app" {
     name = var.instance_profile_name
   }
 
+  user_data = base64encode(<<-EOF
+    #!/bin/bash
+
+    mkdir -p /var/www/html
+
+    cat > /var/www/html/index.html <<'HTML'
+    <h1>AWS 3-Tier Infrastructure</h1>
+    <p>Application server is running successfully!</p>
+    HTML
+
+    cat > /etc/systemd/system/demo-web.service <<'UNIT'
+    [Unit]
+    Description=Demo Web Server
+    After=network.target
+
+    [Service]
+    ExecStart=/usr/bin/python3 -m http.server 80 --directory /var/www/html
+    Restart=always
+
+    [Install]
+    WantedBy=multi-user.target
+    UNIT
+
+    systemctl daemon-reload
+    systemctl enable --now demo-web.service
+  EOF
+  )
+
   tag_specifications {
     resource_type = "instance"
 

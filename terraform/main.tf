@@ -23,7 +23,7 @@ module "ec2" {
 
   project_name          = var.project_name
   ec2_security_group_id = module.vpc.ec2_security_group_id
-  private_subnet_id     = module.vpc.private_subnet_ids[0]
+  private_subnet_ids    = module.vpc.private_subnet_ids
   target_group_arn      = module.alb.target_group_arn
   instance_profile_name = module.iam.instance_profile_name
 }
@@ -49,4 +49,10 @@ module "iam" {
 
   project_name  = var.project_name
   s3_bucket_arn = module.s3.bucket_arn
+}
+module "cloudwatch" {
+  source = "./modules/cloudwatch"
+
+  project_name           = var.project_name
+  autoscaling_group_name = module.ec2.autoscaling_group_name
 }

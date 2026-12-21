@@ -14,9 +14,9 @@ variable "ec2_security_group_id" {
   type        = string
 }
 
-variable "private_subnet_id" {
-  description = "Private subnet ID for the EC2 instance"
-  type        = string
+variable "private_subnet_ids" {
+  description = "Private subnet IDs for Auto Scaling"
+  type        = list(string)
 }
 
 variable "target_group_arn" {

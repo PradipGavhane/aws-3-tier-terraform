@@ -13,20 +13,46 @@ data "aws_ami" "amazon_linux" {
   }
 }
 
-resource "aws_instance" "app" {
-  ami                    = data.aws_ami.amazon_linux.id
-  instance_type          = var.instance_type
-  subnet_id              = var.private_subnet_id
-  iam_instance_profile   = var.instance_profile_name
+resource "aws_launch_template" "app" {
+  name_prefix   = "${var.project_name}-app-"
+  image_id      = data.aws_ami.amazon_linux.id
+  instance_type = var.instance_type
+
   vpc_security_group_ids = [var.ec2_security_group_id]
 
-  tags = {
-    Name = "${var.project_name}-app-server"
+  iam_instance_profile {
+    name = var.instance_profile_name
+  }
+
+  tag_specifications {
+    resource_type = "instance"
+
+    tags = {
+      Name = "${var.project_name}-app-server"
+    }
   }
 }
 
-resource "aws_lb_target_group_attachment" "app" {
-  target_group_arn = var.target_group_arn
-  target_id        = aws_instance.app.id
-  port             = 80
+resource "aws_autoscaling_group" "app" {
+  name                = "${var.project_name}-app-asg"
+  min_size            = 1
+  desired_capacity    = 2
+  max_size            = 2
+  vpc_zone_identifier = var.private_subnet_ids
+
+  target_group_arns = [var.target_group_arn]
+
+  health_check_type         = "ELB"
+  health_check_grace_period = 300
+
+  launch_template {
+    id      = aws_launch_template.app.id
+    version = "$Latest"
+  }
+
+  tag {
+    key                 = "Name"
+    value               = "${var.project_name}-app-server"
+    propagate_at_launch = true
+  }
 }

@@ -33,14 +33,19 @@ output "alb_dns_name" {
   value       = module.alb.alb_dns_name
 }
 
-output "ec2_instance_id" {
-  description = "EC2 application instance ID"
-  value       = module.ec2.instance_id
+output "autoscaling_group_name" {
+  description = "Name of application Auto Scaling Group"
+  value       = module.ec2.autoscaling_group_name
 }
 
-output "ec2_private_ip" {
-  description = "Private IP of EC2 application server"
-  value       = module.ec2.private_ip
+output "launch_template_id" {
+  description = "EC2 Launch Template ID"
+  value       = module.ec2.launch_template_id
+}
+
+output "ami_id" {
+  description = "Amazon Linux 2023 AMI ID"
+  value       = module.ec2.ami_id
 }
 
 output "rds_endpoint" {

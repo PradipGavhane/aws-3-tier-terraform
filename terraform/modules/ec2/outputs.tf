@@ -1,11 +1,11 @@
-output "instance_id" {
-  description = "ID of the EC2 application server"
-  value       = aws_instance.app.id
+output "autoscaling_group_name" {
+  description = "Name of the application Auto Scaling Group"
+  value       = aws_autoscaling_group.app.name
 }
 
-output "private_ip" {
-  description = "Private IP address of the EC2 server"
-  value       = aws_instance.app.private_ip
+output "launch_template_id" {
+  description = "ID of the EC2 launch template"
+  value       = aws_launch_template.app.id
 }
 
 output "ami_id" {

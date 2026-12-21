@@ -1,248 +1,211 @@
 Enterprise-Grade AWS 3-Tier Infrastructure Using Terraform
 
-Cloud | DevOps | AWS | Infrastructure as Code
+A modular Infrastructure as Code (IaC) project that provisions a three-tier AWS architecture using Terraform.
 
-1. Project Overview
+The project demonstrates AWS networking, load balancing, auto scaling, database infrastructure, IAM security, storage, and monitoring.
 
-This project demonstrates the design and automation of a modular AWS 3-Tier infrastructure using Terraform.
+Project Overview
 
-The infrastructure is organized into reusable Terraform modules and designed around networking, application load balancing, compute scaling, database storage, access management, and monitoring.
+This project is designed to demonstrate how a scalable and secure AWS infrastructure can be structured using Terraform modules.
 
-The project follows a zero-AWS-cost development approach. Terraform configuration has been validated locally; no AWS infrastructure has been deployed.
+Architecture: Three-Tier AWS Infrastructure
+Cloud Provider: Amazon Web Services (AWS)
+IaC Tool: Terraform
+AWS Region: ap-south-1 (Mumbai)
+Deployment Status: Configuration validated locally; AWS deployment not yet performed.
 
-2. Architecture
+Architecture Diagram
 
-The infrastructure is designed around three main tiers:
+The following diagram illustrates the planned AWS infrastructure and its component relationships.
 
-1. Web Tier: Application Load Balancer distributes incoming HTTP traffic.
-2. Application Tier: EC2 instances managed through an Auto Scaling Group in private subnets.
-3. Database Tier: Amazon RDS MySQL configured in private subnets.
+![AWS 3-Tier Architecture](docs/architecture.png)
 
-Supporting AWS services include VPC, IAM, S3, and CloudWatch.
-
-AWS 3-Tier Architecture Diagram
-
-"AWS 3-Tier Architecture" (docs/architecture.png)
-
-Architecture Source
-
-The editable Mermaid architecture source is available here:
-
-"View Architecture Source" (docs/architecture.mmd)
+"View Editable Mermaid Architecture Source" (docs/architecture.mmd)
 
 Architecture Flow
 
-                         INTERNET
-                            |
-                   Internet Gateway
-                            |
-              Application Load Balancer
-                     (Public Subnets)
-                            |
-                       Target Group
-                        (HTTP: 80)
-                            |
-                EC2 Auto Scaling Group
-                    (Private Subnets)
-                            |
-                     Amazon RDS
-                    (Private Subnets)
-                      MySQL: 3306
+1. Internet traffic reaches the AWS environment through the Internet Gateway.
+2. The Application Load Balancer receives HTTP traffic on port 80.
+3. The ALB forwards requests to the target group.
+4. The EC2 Auto Scaling Group manages application instances in private subnets.
+5. Amazon RDS MySQL is configured in private database subnets.
+6. Amazon S3 provides encrypted and versioned storage.
+7. IAM provides permissions through an EC2 instance profile.
+8. CloudWatch monitors CPU utilization through an alarm.
 
+Note: Application-to-database connectivity is a planned future enhancement and is not implemented yet.
 
-              SUPPORTING AWS SERVICES
+AWS Services and Technologies
 
-              IAM        - Access Management
-              S3         - Object Storage
-              CloudWatch - CPU Monitoring
-
-3. Technology Stack
-
-Technology| Purpose
-AWS| Cloud infrastructure
-Terraform| Infrastructure as Code
+Service / Tool| Purpose
 Amazon VPC| Network isolation
-EC2| Application compute
-Application Load Balancer| Traffic distribution
-Auto Scaling Group| Compute capacity management
-RDS MySQL| Relational database
-S3| Object storage
+Public and Private Subnets| Network segmentation
+Internet Gateway| Internet connectivity
+Application Load Balancer| Distributes HTTP traffic
+EC2 Auto Scaling Group| Application instance management
+Launch Template| EC2 configuration
+Amazon RDS MySQL| Relational database
+Amazon S3| Object storage
 IAM| Identity and access management
-CloudWatch| Infrastructure monitoring
-Git & GitHub| Version control
-PowerShell| Command-line operations
-Linux| Server administration
-Python| Demo HTTP web server
-Mermaid| Architecture diagrams
+Amazon CloudWatch| Infrastructure monitoring
+Terraform| Infrastructure as Code
+Git and GitHub| Version control
+Mermaid| Architecture documentation
 
-4. Terraform Module Structure
+Project Structure
 
 aws-3-tier-terraform/
-|
-|-- terraform/
-|   |
-|   |-- modules/
-|   |   |-- vpc/
-|   |   |-- alb/
-|   |   |-- ec2/
-|   |   |-- rds/
-|   |   |-- s3/
-|   |   |-- iam/
-|   |   |-- cloudwatch/
-|   |
-|   |-- main.tf
-|   |-- variables.tf
-|   |-- outputs.tf
-|   |-- providers.tf
-|   |-- versions.tf
-|
-|-- docs/
-|   |-- architecture.mmd
-|   |-- architecture.png
-|
-|-- README.md
-|-- .gitignore
+│
+├── terraform/
+│   ├── main.tf
+│   ├── providers.tf
+│   ├── versions.tf
+│   ├── variables.tf
+│   ├── outputs.tf
+│   │
+│   └── modules/
+│       ├── vpc/
+│       ├── alb/
+│       ├── ec2/
+│       ├── rds/
+│       ├── s3/
+│       ├── iam/
+│       └── cloudwatch/
+│
+├── docs/
+│   ├── architecture.mmd
+│   └── architecture.png
+│
+├── .gitignore
+└── README.md
 
-5. Implemented Configuration
+Implemented Infrastructure Configuration
 
-Networking
+1. Networking
 
-- Modular Amazon VPC configuration.
+- Custom VPC with CIDR "10.0.0.0/16".
 - Public and private subnets across two Availability Zones.
 - Internet Gateway.
-- Public and private route tables.
-- Security Groups for ALB, EC2 and RDS.
-- Optional NAT Gateway, disabled by default to avoid NAT Gateway charges.
+- Route tables and subnet associations.
+- Security groups for ALB, EC2, and RDS.
+- Optional NAT Gateway configuration, disabled by default to avoid unnecessary charges.
 
-Load Balancing
+2. Load Balancing
 
-- Application Load Balancer.
-- Public-facing HTTP listener on port 80.
-- Target Group forwarding traffic to EC2 instances.
-- HTTP health check using "/" with expected status code 200.
+- Internet-facing Application Load Balancer.
+- HTTP listener on port 80.
+- Target group with HTTP health checks.
+- Traffic forwarding to application instances.
 
-Compute
+3. Compute
 
-- Amazon Linux 2023 AMI lookup.
+- Amazon Linux 2023 AMI data source.
 - EC2 Launch Template.
 - Auto Scaling Group.
-- Desired capacity of two instances, with a minimum of one and maximum of two.
-- EC2 user data for application bootstrap.
-- Python-based demo HTTP web server.
-- Custom systemd service configured to start the demo web server automatically.
+- Desired capacity: 2 instances.
+- Minimum capacity: 1 instance.
+- Maximum capacity: 2 instances.
+- User data configured to create a demo HTML page and start a Python HTTP server.
 
-Database
+4. Database
 
 - Amazon RDS MySQL configuration.
-- 20 GB gp3 storage.
-- Private DB subnet group.
-- Public accessibility disabled.
-- Storage encryption enabled.
-- One-day backup retention.
-- Database credentials provided through Terraform variables.
+- Private database subnets.
+- Encrypted storage.
+- Single Availability Zone configuration.
+- Database security group restricted to the EC2 security group.
 
-Storage
+5. Storage
 
 - Amazon S3 bucket.
-- S3 public access block.
+- Public access block.
 - Server-side encryption.
 - Bucket versioning.
 
-Identity and Access Management
+6. IAM
 
 - IAM role for EC2.
 - EC2 instance profile.
 - S3 access policy.
 
-Monitoring
+7. Monitoring
 
 - Amazon CloudWatch CPU utilization alarm.
-- CPU threshold of 80%.
-- Two evaluation periods.
-- Auto Scaling Group metric dimension.
-- Missing data treated as not breaching.
+- Threshold configured at 80%.
+- Monitoring period configured to evaluate CPU utilization.
 
-6. Security Configuration
+Note: The CloudWatch alarm is configured without an SNS notification action or automatic scaling policy.
 
-The project uses security groups to control communication between infrastructure tiers.
+Security Configuration
 
-Security Group| Inbound Access| Source
-ALB| HTTP port 80| Internet
-EC2| HTTP port 80| ALB Security Group
-RDS| MySQL port 3306| EC2 Security Group
+Component| Access Configuration
+Application Load Balancer| HTTP port 80 from the internet
+EC2 Instances| HTTP port 80 from the ALB security group
+RDS MySQL| Port 3306 from the EC2 security group
+S3| Public access blocked
+RDS Storage| Encryption enabled
+IAM| EC2 instance role and S3 policy
 
-Additional security considerations:
+Terraform Validation
 
-- EC2 instances are placed in private subnets.
-- RDS is not publicly accessible.
-- S3 public access is blocked.
-- RDS storage encryption is enabled.
-- Database password is configured as a sensitive Terraform variable.
+The Terraform configuration has been initialized and validated locally.
 
-Note: Terraform sensitive variables are not encrypted in Terraform state. State files must be protected and excluded from GitHub.
+Commands used:
 
-7. Validation and Version Control
+terraform init
+terraform fmt -recursive
+terraform validate
 
-The following development and validation activities have been completed:
+To review the proposed infrastructure changes, use:
 
-Command| Purpose
-"terraform init"| Initialize Terraform and download providers
-"terraform fmt -recursive"| Format Terraform configuration
-"terraform validate"| Validate Terraform configuration
-"terraform graph"| Generate infrastructure dependency graph
-"git diff --check"| Check whitespace errors
-"git status"| Check working tree status
-"git push origin master"| Push committed changes to GitHub
+terraform plan
 
-Terraform validation completed successfully.
+A successful local validation checks Terraform configuration syntax and consistency. It does not confirm that AWS resources have been deployed or tested at runtime.
 
-Git milestones include:
+Cost Considerations
 
-- VPC configuration and outputs.
-- EC2 Auto Scaling and CloudWatch monitoring.
-- Project README documentation.
-- EC2 demo web server bootstrap.
-- Architecture diagram and documentation.
-
-8. Cost and Deployment Considerations
-
-This project is being developed without deploying paid AWS infrastructure.
-
-Important considerations:
+This project is designed with cost awareness in mind.
 
 - NAT Gateway is disabled by default.
-- EC2, ALB, RDS and CloudWatch resources may incur charges when deployed.
-- Private EC2 instances currently have no NAT Gateway or configured outbound VPC endpoints.
-- The demo application bootstrap has been configured but not runtime-tested on Amazon Linux.
-- AWS deployment and live infrastructure testing have not been performed.
+- No AWS resources have been deployed as part of the current project work.
+- Running resources such as ALB, EC2, and RDS can incur AWS charges.
+- Review AWS pricing and the Terraform plan before deploying.
 
-Always review AWS pricing and resource configuration before deployment.
+Important: Do not run "terraform apply" without reviewing the estimated costs and confirming the AWS budget.
 
-9. Future Improvements
+Future Improvements
 
-- Verify EC2 user-data execution on Amazon Linux 2023.
-- Test application health checks with a deployed ALB.
-- Configure private subnet outbound connectivity where required.
-- Integrate the application with the RDS database.
-- Implement CPU-based Auto Scaling policies.
-- Add SNS notifications for CloudWatch alarms.
-- Implement automated infrastructure testing.
-- Improve monitoring and alerting.
-- Perform cost-aware deployment testing when a suitable budget is available.
+- Deploy and test the infrastructure in AWS.
+- Verify the EC2 user-data web server at runtime.
+- Verify ALB target group health.
+- Configure private subnet outbound connectivity if required.
+- Implement application-to-RDS connectivity.
+- Add CloudWatch notifications using SNS.
+- Configure CPU-based Auto Scaling policies.
+- Add automated infrastructure testing and CI/CD.
 
-10. Author
+Learning Outcomes
+
+Through this project, I worked on:
+
+- Designing a three-tier cloud architecture.
+- Building reusable Terraform modules.
+- Configuring AWS VPC networking.
+- Implementing load balancing and auto scaling.
+- Configuring IAM permissions and security groups.
+- Setting up database and object storage infrastructure.
+- Monitoring infrastructure using CloudWatch.
+- Managing infrastructure code using Git and GitHub.
+
+Author
 
 Pradip Gavhane
 
-B.Tech Computer Engineering | Cloud & DevOps
+B.Tech Computer Engineering | Cloud & DevOps Enthusiast
 
 - GitHub: https://github.com/PradipGavhane
-- LinkedIn: https://www.linkedin.com/in/Pradip-Gavhane
+- LinkedIn: https://www.linkedin.com/in/pradip-gavhane
 
-Project Repository:
+Repository
 
-https://github.com/PradipGavhane/aws-3-tier-terraform
-
----
-
-Building practical cloud infrastructure and automation skills through hands-on projects.
+"aws-3-tier-terraform" (https://github.com/PradipGavhane/aws-3-tier-terraform)
